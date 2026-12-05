@@ -28,6 +28,7 @@ Usage:
     python offseason_report.py
     python offseason_report.py --from-season 2025 --to-season 2026
 """
+from project_paths import PROJECT_ROOT
 import argparse
 import os
 import pandas as pd
@@ -53,7 +54,7 @@ from fielding_targets import (
     print_full_team_fielding_ledger, get_fielding_targets, print_fielding_report,
 )
 
-EXPORT_DIR = os.path.join(os.path.dirname(__file__), "data", "exports")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
 
 
 def _section(title: str):

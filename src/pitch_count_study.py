@@ -25,6 +25,7 @@ Usage (from the project folder):
     python pitch_count_study.py --refresh      # re-download every game
     python pitch_count_study.py --season 2026 --min-pa 60
 """
+from project_paths import PROJECT_ROOT
 import argparse
 import os
 import sys
@@ -32,7 +33,7 @@ import time
 
 import pandas as pd
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = PROJECT_ROOT
 EXPORTS = os.path.join(ROOT, "data", "exports")
 PA_FILE = "pitch_count_pas.csv"
 SUMMARY_FILE = "pitch_count_summary.csv"

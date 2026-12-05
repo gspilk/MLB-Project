@@ -16,11 +16,12 @@ the most runs with their challenges.
 
 Usage:   python abs_analysis.py            (from the project folder)
 """
+from project_paths import PROJECT_ROOT
 import os
 import sys
 import pandas as pd
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = PROJECT_ROOT
 INPUTS = os.path.join(ROOT, "data", "inputs")
 EXPORTS = os.path.join(ROOT, "data", "exports")
 # words that can appear in a Savant file name -> the role they mean

@@ -23,6 +23,7 @@ the MLB Stats API, so get_top_prospects() reads a small CSV you keep:
     data/inputs/top_prospects.csv   columns: source, rank, name, position
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 
@@ -31,7 +32,7 @@ import pandas as pd
 
 import mlb_api
 
-CACHE_DIR = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR = os.path.join(PROJECT_ROOT, "data", "cache")
 TTL_HOURS = 24
 
 TABLE_KEYS = ["affiliate_batting", "affiliate_pitching", "affiliate_fielding",

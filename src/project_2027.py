@@ -30,6 +30,7 @@ Usage:
     python project_2027.py             # backtest + 2027 projections + CSV export
     python project_2027.py --no-backtest
 """
+from project_paths import PROJECT_ROOT
 import argparse
 import os
 import re
@@ -38,7 +39,7 @@ import unicodedata
 import numpy as np
 import pandas as pd
 
-EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
 RECENCY_WEIGHTS = [3, 2, 1]            # latest season first
 DEFAULT_K = {"batting": 600, "pitching": 150}   # used only if no backtest result
 K_GRID = {"batting": [200, 400, 600, 900, 1400, 2000, 3000, 5000],

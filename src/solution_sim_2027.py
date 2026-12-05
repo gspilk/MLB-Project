@@ -23,6 +23,7 @@ WHAT IT ASSUMES (all printed when it runs; the constants are at the top of this 
     spot to fill; any free-agent starter can take any spot. Starters are valued on projected ERA over 170 innings.
   * The result is "what this plan does to the team", not a guarantee: projections have real error.
 """
+from project_paths import PROJECT_ROOT
 import argparse
 import os
 
@@ -31,8 +32,8 @@ import pandas as pd
 
 from project_2027 import load_season, norm_key, _ip_to_float
 
-EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports")
-INPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "inputs")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
+INPUT_DIR = os.path.join(PROJECT_ROOT, "data", "inputs")
 SEA_ID = 136
 # Official 2026 final (76-86): 664 runs scored, 722 allowed. The player tables summed to ~735 / ~667,
 # which made the team look like an 89-win club, so the official totals are used instead (override with --rs / --ra).

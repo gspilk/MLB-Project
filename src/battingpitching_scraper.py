@@ -30,6 +30,7 @@ Usage:
     fld = get_fielding(2026)
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 import pandas as pd
@@ -38,7 +39,7 @@ import mlb_api
 
 # ── config ────────────────────────────────────────────────────────────────────
 LEAGUES         = ["AL", "NL"]
-CACHE_DIR       = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR       = os.path.join(PROJECT_ROOT, "data", "cache")
 CACHE_TTL_HOURS = 24
 
 

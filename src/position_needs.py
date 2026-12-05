@@ -21,6 +21,7 @@ Outputs:  data/exports/position_needs.csv  and  data/exports/position_contributo
 
 Usage:    python position_needs.py
 """
+from project_paths import PROJECT_ROOT
 import os
 
 import numpy as np
@@ -28,7 +29,7 @@ import pandas as pd
 
 import mlb_api
 
-EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
 MIN_STARTER_PA = 50     # allocated plate appearances needed to be called a starter
 MIN_DEPTH_PA = 25
 HIT_POS = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]

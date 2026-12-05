@@ -22,6 +22,7 @@ Usage:
     completed, next7, remaining = get_schedule(2026)
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 import datetime
@@ -33,7 +34,7 @@ import mlb_api
 TEAM       = "SEA"
 TEAM_ID    = mlb_api.SEA_TEAM_ID
 SEASON     = 2026
-CACHE_DIR  = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR  = os.path.join(PROJECT_ROOT, "data", "cache")
 # refresh once per day — Task Scheduler runs this at midnight
 CACHE_TTL_HOURS = 24
 

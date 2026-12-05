@@ -12,12 +12,13 @@ season is cached, so a season is only downloaded once (the first one takes a few
 minutes). Rows are one per player per team, like the 2026 files; players traded
 mid-season have a row for each team (the combined "2TM" rows are dropped).
 """
+from project_paths import PROJECT_ROOT
 import os
 import sys
 
 import mlb_api
 
-CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cache")
+CACHE = os.path.join(PROJECT_ROOT, "data", "cache")
 DEFAULT_SEASONS = [2022, 2023, 2024, 2025]
 
 

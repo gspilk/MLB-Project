@@ -31,12 +31,13 @@ LIMITS
 Usage:
     python mariners_starters.py
 """
+from project_paths import PROJECT_ROOT
 import os
 
 import numpy as np
 import pandas as pd
 
-EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
 
 POS_GROUP = {"C": "Catchers", "1B": "First Basemen", "2B": "Second Basemen", "SS": "Shortstops",
              "3B": "Third Basemen", "LF": "Left Fielders", "CF": "Center Fielders",

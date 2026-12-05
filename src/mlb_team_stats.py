@@ -17,6 +17,7 @@ is split across the positions he played by innings (DH by games); pitcher
 WAR goes to SP or RP by role.
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 import numpy as np
@@ -24,7 +25,7 @@ import pandas as pd
 
 import mlb_api
 
-CACHE_DIR       = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR       = os.path.join(PROJECT_ROOT, "data", "cache")
 CACHE_TTL_HOURS = 24
 
 POSITIONS = [

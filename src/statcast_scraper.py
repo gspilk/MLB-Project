@@ -25,13 +25,14 @@ Two sources of Statcast data:
      already scoped to one team server-side.
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import io
 import time
 import pandas as pd
 import requests
 
-DATA_DIR     = os.path.join(os.path.dirname(__file__), "data")
+DATA_DIR     = os.path.join(PROJECT_ROOT, "data")
 BATTER_FILE  = os.path.join(DATA_DIR, "statcast_batters_2026.csv")
 PITCHER_FILE = os.path.join(DATA_DIR, "statcast_pitchers_2026.csv")
 

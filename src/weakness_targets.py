@@ -36,6 +36,7 @@ Usage:
     python weakness_targets.py
     python weakness_targets.py --season 2026 --top 50
 """
+from project_paths import PROJECT_ROOT
 import argparse
 import os
 import unicodedata
@@ -44,7 +45,7 @@ import pandas as pd
 import requests
 
 BASE = "https://statsapi.mlb.com/api/v1"
-EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports")
+EXPORT_DIR = os.path.join(PROJECT_ROOT, "data", "exports")
 SEA = "Seattle Mariners"
 MIN_PA, MIN_IP_RELIEF, MIN_IP_START, MIN_INN_FIELD = 300, 30, 100, 600
 

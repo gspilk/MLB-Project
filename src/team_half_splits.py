@@ -24,6 +24,7 @@ after a code change replays from cache instead of re-downloading.
 
 SCRIPT_VERSION = "2026-10-12.1"
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 import warnings
@@ -36,7 +37,7 @@ import pandas as pd
 
 import mlb_api
 
-DATA_DIR    = os.path.join(os.path.dirname(__file__), "data")
+DATA_DIR    = os.path.join(PROJECT_ROOT, "data")
 CACHE_DIR   = os.path.join(DATA_DIR, "cache")
 SUMMARY_CSV = os.path.join(DATA_DIR, "team_half_splits_summary.csv")
 CACHE_TTL_HOURS = 24 * 4

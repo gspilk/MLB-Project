@@ -27,6 +27,7 @@ Usage:
     python free_agent_recommendations.py
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import re
 import pandas as pd
@@ -40,8 +41,8 @@ from free_agent_stats_matcher import enrich_free_agents
 from team_diagnosis import LEAGUE_AVG
 from free_agent_market import load_market_data, attach_market_data, print_position_conflicts
 
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "output", "free_agent_charts")
-NEEDS_CSV  = os.path.join(os.path.dirname(__file__), "data", "diagnosed_needs.csv")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output", "free_agent_charts")
+NEEDS_CSV  = os.path.join(PROJECT_ROOT, "data", "diagnosed_needs.csv")
 
 # BUG FIX: this originally assumed the batting table's real "Pos"
 # column used the same multi-character scorecard-digit format already
@@ -87,7 +88,7 @@ POSITION_GROUP_TO_DIAGNOSIS_CATEGORY = {
 # position, from Mariners-only playing time), the same table the app shows --
 # not from a comparison of incumbent OPS/ERA, which flagged Catchers and the
 # bullpen as "weak" even though position_needs.py labels both "Fine".
-POSITION_NEEDS_CSV = os.path.join(os.path.dirname(__file__), "data", "exports", "position_needs.csv")
+POSITION_NEEDS_CSV = os.path.join(PROJECT_ROOT, "data", "exports", "position_needs.csv")
 NEED_LEVEL_WEIGHT = {"Biggest need": 1.5, "Below average": 1.25, "Fine": 1.0}
 POSITION_ABBR_TO_GROUPS = {
     "C": ["Catchers"], "1B": ["First Basemen"], "2B": ["Second Basemen"],

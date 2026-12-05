@@ -21,6 +21,9 @@ Optional extras, used automatically when the files exist:
   free_agent_handedness.csv      (from mlb_statsapi.py)  -> bats filter
   free_agent_projection_2027.csv (from projection_2027.py) -> projected OPS
 """
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+from project_paths import PROJECT_ROOT
 import glob
 import os
 
@@ -32,7 +35,7 @@ from age_risk import add_age_risk
 
 DEFAULT_DIR = os.environ.get(
     "MLB_EXPORT_DIR",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "exports"))
+    os.path.join(PROJECT_ROOT, "data", "exports"))
 
 st.set_page_config(page_title="Mariners Offseason: Problem to Plan", layout="wide")
 

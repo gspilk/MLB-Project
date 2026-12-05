@@ -25,6 +25,7 @@ Usage:
     fa = get_free_agents()
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 
@@ -32,7 +33,7 @@ import pandas as pd
 
 import mlb_api
 
-CACHE_DIR       = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR       = os.path.join(PROJECT_ROOT, "data", "cache")
 CACHE_TTL_HOURS = 24
 SEASON          = 2026
 COLUMNS         = ["name", "age_2027", "position_group", "option_detail"]

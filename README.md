@@ -56,7 +56,7 @@ flowchart LR
 
 **Data**: 2026 season — standings, schedules, rosters, batting, pitching, fielding and minor-league stats from the official MLB Stats API, plus Statcast from Baseball Savant. Payroll, free-agent market prices and prospect rankings come from small CSV files you maintain, and ABS challenge data from Baseball Savant leaderboard downloads (see [Data sources](#-data-sources)). WAR is the project's own calculation (see `mlb_api.py`).
 
-### Core pipeline (`python main.py`)
+### Core pipeline (`python src/main.py`)
 
 - Gets live standings across all 30 MLB teams
 - Gets the Mariners' full season schedule (completed games + upcoming)
@@ -98,7 +98,7 @@ flowchart LR
 
 ```bash
 pip install -r requirements.txt
-python main.py --refresh
+python src/main.py --refresh
 ```
 
 The core pipeline runs in six steps:
@@ -124,20 +124,20 @@ Output is a formatted Excel report (Team Summary, Player Grades, Statcast, Stats
 
 | To get | Run |
 |---|---|
-| A standalone, higher-resolution playoff-odds estimate | `python montecarlo.py --sims 5000` |
-| Free-agent and internal roster recommendations | `python free_agent_recs.py` |
-| Real, near-MLB-ready minor-league talent (excludes anyone already on the active roster) | `python minor_league_shortlist.py` |
+| A standalone, higher-resolution playoff-odds estimate | `python src/montecarlo.py --sims 5000` |
+| Free-agent and internal roster recommendations | `python src/free_agent_recs.py` |
+| Real, near-MLB-ready minor-league talent (excludes anyone already on the active roster) | `python src/minor_league_shortlist.py` |
 
 <details>
 <summary><b>Offseason workflow</b></summary>
 
 ```bash
-python main.py --refresh --print-only    # refresh data and grades without writing the Excel report
-python offseason_report.py               # where the team is weakest, by position and stat
-python position_needs.py                 # wins lost at each position, Mariners-only playing time
-python weakness_targets.py               # candidates ranked by fit to those weaknesses
-python -m streamlit run story_app.py     # the same, as an app
-python mlb_free_agents.py                # after the World Series: fills data/inputs/free_agents.csv
+python src/main.py --refresh --print-only    # refresh data and grades without writing the Excel report
+python src/offseason_report.py               # where the team is weakest, by position and stat
+python src/position_needs.py                 # wins lost at each position, Mariners-only playing time
+python src/weakness_targets.py               # candidates ranked by fit to those weaknesses
+python -m streamlit run app/story_app.py     # the same, as an app
+python src/mlb_free_agents.py                # after the World Series: fills data/inputs/free_agents.csv
 ```
 
 The free-agent list only exists after the World Series. Market prices in `data/inputs/free_agent_market.csv` are entered by hand.
@@ -181,15 +181,15 @@ A set of small, self-contained studies built on MLB's public Stats API play-by-p
 | `bullpen_context.py` | Save conversion and blown saves against the league, and which relievers were available (batters faced by half, plus their injured-list moves from the API's transactions). |
 
 ```bash
-python pitch_count_study.py          # first run downloads the season (about 1-2 minutes), then it is cached
-python compare_seasons.py            # 2025 vs 2026 (add --a/--b for other years)
-python pitchmix_babip.py
-python whiff_by_pitch.py
-python pitchshape.py
-python release_timeline.py
-python abs_analysis.py               # needs the Savant CSVs in data/inputs
-python bullpen_split.py              # run pitch_count_study.py first
-python bullpen_context.py
+python src/pitch_count_study.py          # first run downloads the season (about 1-2 minutes), then it is cached
+python src/compare_seasons.py            # 2025 vs 2026 (add --a/--b for other years)
+python src/pitchmix_babip.py
+python src/whiff_by_pitch.py
+python src/pitchshape.py
+python src/release_timeline.py
+python src/abs_analysis.py               # needs the Savant CSVs in data/inputs
+python src/bullpen_split.py              # run pitch_count_study.py first
+python src/bullpen_context.py
 ```
 
 `data/` is git-ignored: the scripts rebuild their cache, and Savant CSVs are downloaded by hand.
@@ -221,14 +221,14 @@ Does the offense or the pitching explain the 2025-to-2026 drop? Measured per gam
 
 ```bash
 pip install sqlalchemy pymysql
-python load_mysql.py          # asks for your MySQL password; creates the mlb_project database
+python src/load_mysql.py          # asks for your MySQL password; creates the mlb_project database
 ```
 
 For the multi-season analysis, build and load the earlier seasons' player tables too:
 
 ```bash
-python build_history.py                                       # player tables for 2022-2025, cached as parquet
-python load_mysql.py --players-only 2022 2023 2024 2025 2026  # loads them into MySQL
+python src/build_history.py                                       # player tables for 2022-2025, cached as parquet
+python src/load_mysql.py --players-only 2022 2023 2024 2025 2026  # loads them into MySQL
 ```
 
 The loader reads the files the other scripts already cache (`data/exports`, `data/cache`, the Statcast CSVs) and the season schedule, creates the tables from `sql/schema.sql`, and fills them. Re-running it replaces a season's rows instead of duplicating them. Connection settings come from the environment (`MLB_DB_HOST`, `MLB_DB_PORT`, `MLB_DB_USER`, `MLB_DB_PASSWORD`, `MLB_DB_NAME`); the password is never stored in the repo. Tested on MySQL 8 and MariaDB.
@@ -285,7 +285,7 @@ The Mariners went 76-86 in 2026 after 90-72 in 2025. This part of the project as
 
 ### Result
 
-*Run: `python solution_sim_2027.py --exclude "Tarik Skubal" --exclude "Drew Rasmussen" --lock "Left Fielders=none"`. Skubal and Rasmussen are excluded because the first is priced beyond what is realistic and the second is unlikely to be traded. The no-new-money starting point is **75.5 wins**.*
+*Run: `python src/solution_sim_2027.py --exclude "Tarik Skubal" --exclude "Drew Rasmussen" --lock "Left Fielders=none"`. Skubal and Rasmussen are excluded because the first is priced beyond what is realistic and the second is unlikely to be traded. The no-new-money starting point is **75.5 wins**.*
 
 | Scenario | What has to go right | New money | Expected wins | 80% range | Chance of 85+ | Chance of 90+ |
 |---|---|---|---|---|---|---|
@@ -360,11 +360,11 @@ Cost per added win, cheapest first: bullpen arms about $12M, Suzuki about $14M, 
 <summary><b>Run order and options</b></summary>
 
 ```bash
-python offseason_report.py        # diagnosis, free-agent scoring, exports
-python project_2027.py            # 2027 projections, backtest and age adjustment
-python solution_sim_2027.py --exclude "Tarik Skubal" --exclude "Drew Rasmussen" --lock "Left Fielders=none"
-python sensitivity_2027.py        # one-at-a-time changes from the Base plan
-python -m streamlit run story_app.py   # screen 6 = the outlook
+python src/offseason_report.py        # diagnosis, free-agent scoring, exports
+python src/project_2027.py            # 2027 projections, backtest and age adjustment
+python src/solution_sim_2027.py --exclude "Tarik Skubal" --exclude "Drew Rasmussen" --lock "Left Fielders=none"
+python src/sensitivity_2027.py        # one-at-a-time changes from the Base plan
+python -m streamlit run app/story_app.py   # screen 6 = the outlook
 ```
 
 | Option | What it does |
@@ -481,7 +481,7 @@ The weakest positions are third base, shortstop and first base. The rotation is 
 | Optional hand-set projections for players with little history | A hand-maintained CSV (Kade Anderson: Baseball Reference 2027 projection) | `data/inputs/prospect_overrides.csv` |
 | ABS challenges | Baseball Savant ABS leaderboard, "Download CSV" by hand (batter, catcher, batting-team and fielding-team views) | `data/inputs/abs*.csv`, read by `abs_analysis.py` |
 
-Blank CSV templates with the right column headers are created in `data/inputs/` the first time each feature runs; anything left empty is skipped gracefully. Data is not included in this repository (`data/` is git-ignored) — run `python main.py --refresh` to build it locally.
+Blank CSV templates with the right column headers are created in `data/inputs/` the first time each feature runs; anything left empty is skipped gracefully. Data is not included in this repository (`data/` is git-ignored) — run `python src/main.py --refresh` to build it locally.
 
 <details>
 <summary><b>About WAR</b></summary>

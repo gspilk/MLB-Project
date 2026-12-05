@@ -38,6 +38,7 @@ Usage:
     tables = get_player_tables(2026)       # league-wide batting/pitching/fielding + WAR
 """
 
+from project_paths import PROJECT_ROOT
 import hashlib
 import io
 import json
@@ -51,7 +52,7 @@ import requests
 import statsapi
 
 # ── config ────────────────────────────────────────────────────────────────────
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 CACHE_DIR = os.path.join(DATA_DIR, "cache", "api")
 INPUT_DIR = os.path.join(DATA_DIR, "inputs")
 

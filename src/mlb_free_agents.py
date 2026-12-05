@@ -1,6 +1,7 @@
 """
 mlb_free_agents.py
 Builds data/inputs/free_agents.csv (the free-agent list the pipeline reads)
+from project_paths import PROJECT_ROOT
 from the public MLB Stats API instead of scraping a website.
 
 HOW IT WORKS
@@ -39,7 +40,7 @@ import pandas as pd
 import requests
 
 BASE = "https://statsapi.mlb.com/api/v1"
-INPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "inputs")
+INPUT_DIR = os.path.join(PROJECT_ROOT, "data", "inputs")
 OUT_PATH = os.path.join(INPUT_DIR, "free_agents.csv")
 
 FREE_AGENCY_WORDS = ("declared free agency", "elected free agency")

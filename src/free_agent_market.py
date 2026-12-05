@@ -38,6 +38,7 @@ Usage:
     market = load_market_data()
     scored = attach_market_data(scored, market)   # adds Est_Cost_M, Contract_Type, Value_Score
 """
+from project_paths import PROJECT_ROOT
 import os
 import re
 import unicodedata
@@ -45,7 +46,7 @@ import unicodedata
 import pandas as pd
 
 MARKET_COLUMNS = ["Name", "Pos", "Age", "Prev_Team", "Prev_AAV", "Contract_Type", "Arm"]
-MARKET_CSV = os.path.join(os.path.dirname(__file__), "data", "inputs", "free_agent_market.csv")
+MARKET_CSV = os.path.join(PROJECT_ROOT, "data", "inputs", "free_agent_market.csv")
 
 
 def _normalize_name(name: str) -> str:

@@ -27,6 +27,7 @@ Data (c) MLB Advanced Media, L.P. Personal, non-commercial use:
 http://gdx.mlb.com/components/copyright.txt
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import time
 from collections import defaultdict
@@ -36,7 +37,7 @@ import pandas as pd
 import mlb_api
 
 # ── cache config ──────────────────────────────────────────────────────────────
-CACHE_DIR = os.path.join(os.path.dirname(__file__), "data", "cache")
+CACHE_DIR = os.path.join(PROJECT_ROOT, "data", "cache")
 CACHE_TTL_HOURS = 24
 
 

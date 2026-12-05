@@ -15,6 +15,7 @@ Usage:
     generate_report(data, analysis, grades, recs)
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import pandas as pd
 from datetime import date
@@ -23,12 +24,12 @@ from openpyxl.styles import (Font, PatternFill, Alignment,
                               Border, Side)
 from openpyxl.utils import get_column_letter
 
-OUTPUT_DIR  = os.path.join(os.path.dirname(__file__), "output")
+OUTPUT_DIR  = os.path.join(PROJECT_ROOT, "output")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR,
     f"mariners_report_{date.today().strftime('%Y%m%d')}.xlsx")
 
-HISTORY_PATH        = os.path.join(os.path.dirname(__file__), "data", "history.parquet")
-PLAYER_HISTORY_PATH = os.path.join(os.path.dirname(__file__), "data", "player_history.parquet")
+HISTORY_PATH        = os.path.join(PROJECT_ROOT, "data", "history.parquet")
+PLAYER_HISTORY_PATH = os.path.join(PROJECT_ROOT, "data", "player_history.parquet")
 
 NAVY     = "1B2A4A"
 TEAL     = "005C5C"

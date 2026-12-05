@@ -45,12 +45,13 @@ Usage:
     war   = get_war_distribution()   # separate context dict, not scored
 """
 
+from project_paths import PROJECT_ROOT
 import os
 import pandas as pd
 
 from mariners_stats import get_seattle_stats, get_rotation, get_bullpen
 
-DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 NEEDS_CSV = os.path.join(DATA_DIR, "diagnosed_needs.csv")
 
 # Approximate modern-era MLB league-average benchmarks. PLACEHOLDER --

@@ -18,6 +18,7 @@ Re-running is safe: each table's rows for the season being loaded are
 replaced, never duplicated.
 Needs:  pip install sqlalchemy pymysql
 """
+from project_paths import PROJECT_ROOT
 import getpass
 import os
 import re
@@ -26,7 +27,7 @@ import sys
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = PROJECT_ROOT
 EXPORTS = os.path.join(HERE, "data", "exports")
 CACHE = os.path.join(HERE, "data", "cache")
 DATA = os.path.join(HERE, "data")
