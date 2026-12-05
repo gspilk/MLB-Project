@@ -5,17 +5,20 @@ Mariners offseason analysis. It runs NO analysis itself: it only reads the CSVs
 that offseason_report.py already wrote to data/exports/, so after you rerun the
 report, refresh the page and the story updates.
 
-Run (from the MLB PROJECT folder):
+Run (from the project folder):
     pip install streamlit
-    streamlit run story_app.py
+    python -m streamlit run app/story_app.py
 
 Screens (sidebar):
-  1. The problem      -- team grade and weaknesses ranked by severity
-  2. Why it happened  -- per-player year-over-year changes
-  3. What to do       -- ranked free agents with filters + cost vs score
-  4. The plan         -- pick a signing slate, see total cost and conflicts
-  5. Who fixes it     -- for each weak stat, the players strong at it (from
-                         weakness_targets.py; any MLB player, not just free agents)
+  0. Introduction           -- how to use the app, plus a search box of baseball terms
+  1. Areas of improvement   -- team grade and weaknesses ranked by severity
+  1b. Strengths             -- where the team is already better than average
+  2. What Changed           -- per-player year-over-year changes
+  3. Free agency            -- ranked free agents with filters + cost vs score
+  4. Offseason plan         -- pick a signing slate, see total cost and conflicts, test it in the 2027 model
+  5. Player targets         -- for each weak stat, the players strong at it (from
+                               weakness_targets.py; any MLB player, not just free agents)
+  6. 2027 outlook           -- projected wins under three scenarios
 
 Optional extras, used automatically when the files exist:
   free_agent_handedness.csv      (from mlb_statsapi.py)  -> bats filter
@@ -221,10 +224,9 @@ def starter_now_and_after(pitch: bool, depth: pd.DataFrame):
 # ───────────────────────── sidebar ─────────────────────────
 st.sidebar.title("Mariners offseason")
 folder = DEFAULT_DIR
-screen = st.sidebar.radio(
-    "Story",
-    ["1. The problem", "2. Why it happened", "3. What to do", "4. The plan", "5. Who fixes it",
-     "6. The 2027 outlook"])
+_SCREENS = ["0. Introduction", "1. Areas of improvement", "1b. Strengths", "2. What Changed", "3. Free agency", "4. Offseason plan", "5. Player targets",
+     "6. 2027 outlook"]
+screen = st.sidebar.radio("Screens", _SCREENS, label_visibility="collapsed")
 st.sidebar.caption("Reads the CSVs from offseason_report.py. Rerun the report, then refresh this page.")
 
 
@@ -249,9 +251,103 @@ if _n_pool is not None:
     st.sidebar.caption(f"Report last run {_stamp}. The pool is small until free agency opens after the World Series.")
 
 
+# ───────────────────────── 0. start here ─────────────────────────
+if screen == "0. Introduction":
+    st.title("Mariners offseason: start here")
+    st.write(
+        "This app walks through one question: **what should the Mariners do this offseason, and how many "
+        "wins could it be worth?** It starts with where the team is weak, looks at why, ranks free agents "
+        "and trade targets, and ends with a 2027 win outlook.")
+
+    st.subheader("How to use it")
+    st.markdown(
+        "1. Go through the screens in the sidebar from top to bottom. Each one answers the question the "
+        "previous one raised.\n"
+        "2. On the plan and outlook screens, pick players and scenarios yourself. The numbers update.\n"
+        "3. Read the outlook as a set of **what ifs**, not predictions.")
+
+    st.subheader("What each screen does")
+    _about = {
+        "1. Areas of improvement": "Where the team is weakest, ranked by how much it matters.",
+        "1b. Strengths": "Where the team is already better than average, so the plan does not give it up.",
+        "2. What Changed": "Which players' year-over-year changes explain the weaknesses.",
+        "3. Free agency": "Free agents ranked for fit, with filters and cost against score.",
+        "4. Offseason plan": "Build a signing slate, see its total cost and test it in the 2027 model.",
+        "5. Player targets": "For each weak stat, the players who are strong at it, free agent or not.",
+        "6. 2027 outlook": "Projected wins under conservative, base and optimistic scenarios.",
+    }
+    for _name in _SCREENS:
+        if _name in _about:
+            st.markdown(f"- **{_name}**: {_about[_name]}")
+
+    st.subheader("Where the numbers come from")
+    st.markdown(
+        "- Player stats come from the MLB Stats API and Baseball Savant.\n"
+        "- Projections are a weighted average of the last three seasons with an age adjustment for hitters.\n"
+        "- Wins come from simulating the season 10,000 times.\n"
+        "- Prices are the model's own estimate of what a player is worth, which is not always what he gets paid.\n"
+        "- Scenarios such as a bounce-back for a struggling hitter are assumptions, and each screen says "
+        "which ones it uses.")
+
+    st.subheader("Refreshing the data")
+    st.write("This app only reads files that the scripts write. To update it, run these from the project folder, "
+             "then reload this page:")
+    st.code("python src/offseason_report.py\npython src/project_2027.py", language="bash")
+
+    # glossary (intro)
+    st.subheader("Baseball terms")
+    st.write("Not sure what a stat or term means? Look it up here.")
+    _GLOSSARY = {
+        "Hitting": [
+            ("OPS", "On-base percentage plus slugging percentage. One number for how often a hitter gets on base and how much power he has. Around .700 is average, .800 or more is good."),
+            ("ISO", "Isolated power: slugging percentage minus batting average. It measures extra-base power only."),
+            ("BB%", "Walk rate: the share of plate appearances that end in a walk."),
+            ("PA", "Plate appearances: the number of times a hitter came to bat. It shows how much data is behind a stat."),
+            ("WAR", "Wins above replacement. Roughly how many wins a player adds compared with a freely available minor-league or bench player."),
+            ("Rtot", "Total fielding runs above or below an average fielder, so 0 is average."),
+            ("Platoon", "Two players sharing one spot, usually one who hits right-handed pitchers better and one who hits left-handed pitchers better."),
+        ],
+        "Pitching": [
+            ("ERA", "Earned run average: earned runs allowed per nine innings. Lower is better."),
+            ("WHIP", "Walks plus hits per inning pitched. Lower is better."),
+            ("K/9", "Strikeouts per nine innings. Higher is better."),
+            ("BB/9", "Walks per nine innings. Lower is better."),
+            ("IP", "Innings pitched."),
+            ("Rotation and bullpen", "The rotation is the starting pitchers. The bullpen is the relievers who pitch after the starter leaves."),
+        ],
+        "Contracts and roster": [
+            ("Free agent", "A player whose contract has ended and who can sign with any team."),
+            ("Re-sign", "A current Mariner who is a free agent and could be signed again."),
+            ("AAV", "Average annual value: the total contract divided by the number of years."),
+            ("Qualifying offer", "A one-year offer a team can make to its own departing free agent. If he turns it down and signs with another team, the old team can receive a draft pick."),
+            ("Bench depth", "Players who are not starters but cover injuries and rest days."),
+        ],
+        "A few terms this app uses": [
+            ("Severity", "How far the team is from league average on a stat, divided by the usual team-to-team spread for that stat. Around 1 is one typical spread from average, and 2 or more is a clear outlier. Positive means worse than average, and negative means better."),
+            ("Fit score", "How far a player beats the Mariners on each weak stat, weighted by how severe each weakness is. Higher is better. It ranks players and is not a win forecast."),
+            ("Age risk", "How much hitters of the same age band and position group usually lose per season, in WAR per 600 plate appearances. Low is better than -0.25, High is worse than -0.60, and Moderate is in between. It says Too few to say when fewer than 20 players are in the group, and pitchers are left blank. It describes the group, not the individual player."),
+            ("Rebound", "How far a struggling hitter (here Raleigh, Naylor and Rodriguez) moves back toward his 2025 OPS in the 2027 model."),
+        ],
+    }
+    import re as _re
+    _q = st.text_input("Search the terms", placeholder="for example OPS, WAR, bullpen").strip().lower()
+    _pat = _re.compile(r"\b" + _re.escape(_q)) if _q else None
+    _shown = 0
+    for _grp, _items in _GLOSSARY.items():
+        _hits = [(t, d) for t, d in _items if not _q or _pat.search(t.lower()) or _pat.search(d.lower())]
+        if not _hits:
+            continue
+        st.markdown(f"**{_grp}**")
+        for _t, _d in _hits:
+            st.markdown(f"- **{_t}**: {_d}")
+            _shown += 1
+    if _shown == 0:
+        st.info("No terms match that search.")
+
+
 # ───────────────────────── 1. the problem ─────────────────────────
-if screen == "1. The problem":
-    st.title("1. The problem")
+if screen == "1. Areas of improvement":
+    st.title("1. Areas of improvement")
     needs = read_export(folder, "diagnosed_needs.csv")
     if needs is None:
         st.warning("diagnosed_needs.csv not found. Run offseason_report.py first.")
@@ -311,9 +407,59 @@ if screen == "1. The problem":
     st.info("Next: screen 2 shows who drove the change, screen 3 shows who could fix it.")
 
 
+# ───────────────────────── 1b. strengths ─────────────────────────
+elif screen == "1b. Strengths":
+    st.title("1b. Strengths")
+    needs = read_export(folder, "diagnosed_needs.csv")
+    if needs is None:
+        st.warning("diagnosed_needs.csv not found. Run offseason_report.py first.")
+        st.stop()
+
+    strong = needs[needs["Verdict"] == "STRENGTH"].sort_values("Severity_Score")
+    st.write(f"The diagnosis flags **{len(strong)}** strengths out of {len(needs)} measured areas. "
+             "These are the places where the team is clearly better than the league average, so the plan "
+             "should avoid giving them up while it fixes the weaknesses.")
+    if strong.empty:
+        st.info("No area is far enough above league average to count as a strength right now.")
+    else:
+        cols = st.columns(max(min(len(strong), 3), 1))
+        for col, (_, r) in zip(cols, strong.head(3).iterrows()):
+            col.metric(f"{r['Category']}: {r['Metric']}", f"{r['Team_Value']:g}",
+                       f"{r['Gap']:+g} vs league {r['League_Avg']:g}", delta_color="off")
+            col.caption(f"{abs(r['Severity_Score']):.2f} typical spreads better than average")
+
+    st.caption("Same scale as screen 1 with the sign flipped: the further a bar goes, the further the team "
+               "is better than average. For stats where lower is better (walks, WHIP, ERA), a lower team "
+               "number is the strong side.")
+    better = needs[needs["Severity_Score"] < 0].copy()
+    if not better.empty:
+        st.subheader("Everything above league average")
+        better["Better than average"] = -better["Severity_Score"]
+        st.bar_chart(better.sort_values("Better than average", ascending=False)
+                     .set_index("Metric")["Better than average"])
+        with st.expander("Full table"):
+            st.dataframe(better.drop(columns=["Better than average"]), width="stretch", hide_index=True)
+
+    pn = read_export(folder, "position_needs.csv")
+    if pn is not None and not pn.empty and "wins_below_avg" in pn.columns:
+        good = pn[pn["wins_below_avg"] < 0].sort_values("wins_below_avg")
+        if not good.empty:
+            st.subheader("Positions already above average")
+            st.caption("Mariners WAR at the position compared with the league average at that position. "
+                       "A negative number means the position is better than average.")
+            cols_ = [c for c in ["position", "sea_war", "league_avg_war", "sea_rank", "wins_below_avg", "starter"]
+                     if c in good.columns]
+            st.dataframe(good[cols_], width="stretch", hide_index=True,
+                         column_config={"sea_war": st.column_config.NumberColumn("Mariners WAR", format="%.1f"),
+                                        "league_avg_war": st.column_config.NumberColumn("League avg WAR", format="%.1f"),
+                                        "sea_rank": st.column_config.NumberColumn("Rank of 30", format="%d"),
+                                        "wins_below_avg": st.column_config.NumberColumn("Wins below avg", format="%.1f")})
+    st.info("Next: screen 2 shows why the weaknesses happened.")
+
+
 # ───────────────────────── 2. why it happened ─────────────────────────
-elif screen == "2. Why it happened":
-    st.title("2. Why it happened")
+elif screen == "2. What Changed":
+    st.title("2. What Changed")
     files = sorted(glob.glob(os.path.join(folder, "year_over_year_*.csv")))
     if not files:
         st.warning("No year_over_year_*.csv files found. Run offseason_report.py first.")
@@ -336,8 +482,8 @@ elif screen == "2. Why it happened":
 
 
 # ───────────────────────── 3. what to do ─────────────────────────
-elif screen == "3. What to do":
-    st.title("3. What to do")
+elif screen == "3. Free agency":
+    st.title("3. Free agency")
     fa = load_scored(folder)
     if fa is None:
         st.warning("free_agent_scored.csv not found. Run offseason_report.py first.")
@@ -414,8 +560,8 @@ elif screen == "3. What to do":
 
 
 # ───────────────────────── 5. who fixes it ─────────────────────────
-elif screen == "5. Who fixes it":
-    st.title("5. Who fixes it")
+elif screen == "5. Player targets":
+    st.title("5. Player targets")
     tg = read_export(folder, "weakness_targets.csv")
     if tg is None:
         st.warning("weakness_targets.csv not found. Run  python weakness_targets.py  first.")
@@ -534,8 +680,8 @@ elif screen == "5. Who fixes it":
 
 
 # ───────────────────────── 4. the plan ─────────────────────────
-elif screen == "4. The plan":
-    st.title("4. The plan")
+elif screen == "4. Offseason plan":
+    st.title("4. Offseason plan")
     fa = load_scored(folder)
     if fa is None:
         st.warning("free_agent_scored.csv not found. Run offseason_report.py first.")
@@ -717,8 +863,8 @@ elif screen == "4. The plan":
 
 
 # ───────────────────────── screen 6: the 2027 outlook ─────────────────────────
-if screen == "6. The 2027 outlook":
-    st.title("6. The 2027 outlook")
+if screen == "6. 2027 outlook":
+    st.title("6. 2027 outlook")
     sc = read_export(folder, "scenarios.csv")
     led = read_export(folder, "plan_ledger.csv")
     reb = read_export(folder, "plan_rebound.csv")
